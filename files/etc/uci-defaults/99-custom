@@ -1,35 +1,53 @@
 #!/bin/sh
-# XR1710G 个性化初始化 —— 2026-12-07：有线 mesh 子节点 / AP
+# XR1710G —— 2026-12-07：开机即 AP（有线回程，接 XG2010G 主路由）
 #
-# 定位：与 GL-MT3600BE(10.0.0.4) 同为 AP，两者网线接到 XG2010G 主路由(10.0.0.1)：
-#   - LAN 静态 10.0.0.5/24，网关与 DNS 指向主路由 10.0.0.1
-#   - 关闭本机 dnsmasq 的 DHCPv4 / DHCPv6 / RA，地址统一由主路由分配
-#   - WAN 改 DHCP client（不拨号）
-#   - LuCI 语言 zh_Hans（25.12/immortalwrt 的语言代码）
-#
-# 回滚成主路由：uci set network.lan.ipaddr='192.168.1.1'; uci commit; reboot
+# - LAN 10.0.0.5/24，网关/DNS 10.0.0.1
+# - 所有网口（lan2 lan3 lan4 + wan）都进 br-lan，插任意口都能用
+# - 关闭本机 DHCPv4 / DHCPv6 / RA / NDP，地址由主路由分配
+# - 关掉 odhcpd / dawn / mesh11sd（纯 AP 不需要；以后要 802.11s 再开）
+# - WiFi 见 /etc/config/wireless（SSID FX，与 GL-MT3600BE 同 802.11r 域）
 
 . /lib/functions/system.sh 2>/dev/null || true
 
+# ---------------- 所有网口进 br-lan ----------------
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q set network.@device[0].ports='lan2 lan3 lan4 wan'
+
+# ---------------- LAN: 10.0.0.5/24 ----------------
 uci -q set network.lan.ipaddr='10.0.0.5'
 uci -q set network.lan.netmask='255.255.255.0'
 uci -q set network.lan.gateway='10.0.0.1'
 uci -q set network.lan.dns='10.0.0.1'
-uci -q set network.lan.ip6assign='60'
 
+# 静态默认路由（netifd 对 static 接口的 gateway 不一定生成 default route）
+uci -q delete network.route_default
+uci set network.route_default='route'
+uci set network.route_default.interface='lan'
+uci set network.route_default.target='0.0.0.0/0'
+uci set network.route_default.gateway='10.0.0.1'
+
+# ---------------- 关 DHCP / RA / NDP ----------------
 uci -q set dhcp.lan.ignore='1'
 uci -q set dhcp.lan.dhcpv6='disabled'
 uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.ndp='disabled'
+uci -q delete dhcp.wan
 
-uci -q set network.wan.proto='dhcp'
-uci -q delete network.wan.username
-uci -q delete network.wan.password
-uci -q set network.wan.peerdns='1'
-uci -q set network.wan.ipv6='auto'
+# dnsmasq 只监听 127.0.0.1
+uci -q set dhcp.@dnsmasq[0].bind_interfaces='1'
+uci -q delete dhcp.@dnsmasq[0].interface
+uci add_list dhcp.@dnsmasq[0].interface='loopback'
+
+# 纯 AP：不跑 v6 服务、不跑 mesh 守护
+uci -q set mesh11sd.setup.enabled='0'
+rm -f /etc/rc.d/S35odhcpd /etc/rc.d/S81dawn /etc/rc.d/S90mesh11sd
+/etc/init.d/odhcpd stop 2>/dev/null
+/etc/init.d/dawn stop 2>/dev/null
+/etc/init.d/mesh11sd stop 2>/dev/null
 
 uci -q set system.@system[0].hostname='XR1710G'
 uci -q set luci.main.lang='zh_Hans'
-
 uci -q commit
 
 exit 0
