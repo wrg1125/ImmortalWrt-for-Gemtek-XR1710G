@@ -14,6 +14,11 @@ config wifi-device 'radio1'
 	option country 'CN'
 	option disabled '0'
 
+# ---- 6GHz（MT7977AN 硬件支持，3 频之一）----
+# 中国法规：5925-7125 MHz 已于 2023 年划给 5G/6G 移动通信，未开放 Wi-Fi 6E/7 的 6GHz 频段；
+# country CN 下 6G 没有可用信道，hostapd 起来也不会广播。
+# 固件层面保留完整 6G 能力（kmod-mt7996 驱动 + MLO 包都在），等政策开放把 disabled 改成 '0' 即可。
+# 若自行改 country 'US' 可立即启用 6G，但属于违规发射，且可能干扰运营商网络，不建议。
 config wifi-device 'radio2'
 	option type 'mac80211'
 	option band '6g'
