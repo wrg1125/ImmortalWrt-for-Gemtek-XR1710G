@@ -39,12 +39,17 @@ uci -q set dhcp.@dnsmasq[0].bind_interfaces='1'
 uci -q delete dhcp.@dnsmasq[0].interface
 uci add_list dhcp.@dnsmasq[0].interface='loopback'
 
-# 纯 AP：不跑 v6 服务、不跑 mesh 守护
-uci -q set mesh11sd.setup.enabled='0'
-rm -f /etc/rc.d/S35odhcpd /etc/rc.d/S81dawn /etc/rc.d/S90mesh11sd
+# ---------------- 服务取舍 ----------------
+# odhcpd：纯 AP 不需要 v6 RA/DHCPv6
+rm -f /etc/rc.d/S35odhcpd
 /etc/init.d/odhcpd stop 2>/dev/null
-/etc/init.d/dawn stop 2>/dev/null
+# mesh11sd：只有 802.11s 无线回程才需要
+uci -q set mesh11sd.setup.enabled='0'
+rm -f /etc/rc.d/S90mesh11sd
 /etc/init.d/mesh11sd stop 2>/dev/null
+# dawn：有线 mesh 的漫游协调（与 3600BE 同一份配置：UDP 1025 广播 + UMDNS 1026）
+/etc/init.d/dawn enable 2>/dev/null
+/etc/init.d/dawn restart 2>/dev/null
 
 uci -q set system.@system[0].hostname='XR1710G'
 uci -q set luci.main.lang='zh_Hans'
