@@ -128,6 +128,19 @@ jobs:
         run: |
           make download -j$(nproc) BUILD_LOG=1 2>&1 | tee download.log
 
+      - name: Patch airoha PPE debugfs (gcc14 C23 implicit decl)
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -j"$(nproc)" target/linux/prepare BUILD_LOG=1
+          DBGSRC=$(find build_dir -path '*linux-6.18*/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c' | head -1)
+          if [ -z "$DBGSRC" ]; then echo "FATAL: airoha_ppe_debugfs.c not found"; exit 1; fi
+          if ! grep -q 'airoha_ppe_flow_stats_available(struct airoha_ppe \*ppe);' "$DBGSRC"; then
+            sed -i '0,/#include "airoha_eth.h"/s//#include "airoha_eth.h"\n\nstatic bool airoha_ppe_flow_stats_available(struct airoha_ppe *ppe);/' "$DBGSRC"
+          fi
+          echo "=== patched: $DBGSRC ==="
+          grep -n 'airoha_ppe_flow_stats_available' "$DBGSRC"
+
       - name: Build Firmware
         shell: bash
         run: |
