@@ -70,7 +70,8 @@ make -j"$(nproc)" target/linux/prepare >/dev/null 2>&1 || { echo "FATAL: kernel 
 DBGSRC=$(find build_dir -path '*linux-6.18*/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c' 2>/dev/null | head -1)
 [ -n "$DBGSRC" ] || { echo "FATAL: 找不到 airoha_ppe_debugfs.c"; exit 1; }
 if ! grep -q 'airoha_ppe_flow_stats_available(struct airoha_ppe \*ppe);' "$DBGSRC"; then
-  sed -i '0,/#include "airoha_eth.h"/s//#include "airoha_eth.h"\n\nbool airoha_ppe_flow_stats_available(struct airoha_ppe *ppe);/' "$DBGSRC"
+  # 注意定义处是 `static bool`（234 行），前向声明必须带 static，否则 conflicting types
+  sed -i '0,/#include "airoha_eth.h"/s//#include "airoha_eth.h"\n\nstatic bool airoha_ppe_flow_stats_available(struct airoha_ppe *ppe);/' "$DBGSRC"
 fi
 grep -n 'airoha_ppe_flow_stats_available' "$DBGSRC" | head -3
 echo "  patched: $DBGSRC"
