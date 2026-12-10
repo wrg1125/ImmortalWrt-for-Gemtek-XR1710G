@@ -1,7 +1,7 @@
 #!/bin/sh
 # XR1710G —— 2026-12-07：开机即 AP（有线回程，接 XG2010G 主路由）
 #
-# - LAN 10.0.0.5/24，网关/DNS 10.0.0.1
+# - LAN 10.0.0.3/24，网关/DNS 10.0.0.1
 # - 所有网口（lan2 lan3 lan4 + wan）都进 br-lan，插任意口都能用
 # - 关闭本机 DHCPv4 / DHCPv6 / RA / NDP，地址由主路由分配
 # - 关掉 odhcpd / dawn / mesh11sd（纯 AP 不需要；以后要 802.11s 再开）
@@ -14,8 +14,8 @@ uci -q delete network.wan
 uci -q delete network.wan6
 uci -q set network.@device[0].ports='lan2 lan3 lan4 wan'
 
-# ---------------- LAN: 10.0.0.5/24 ----------------
-uci -q set network.lan.ipaddr='10.0.0.5'
+# ---------------- LAN: 10.0.0.3/24 ----------------
+uci -q set network.lan.ipaddr='10.0.0.3'
 uci -q set network.lan.netmask='255.255.255.0'
 uci -q set network.lan.gateway='10.0.0.1'
 uci -q set network.lan.dns='10.0.0.1'
