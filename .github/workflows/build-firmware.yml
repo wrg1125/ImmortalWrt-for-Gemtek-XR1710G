@@ -147,7 +147,7 @@ jobs:
       - name: Build Firmware
         shell: bash
         run: |
-          make -j2 world BUILD_LOG=1 2>&1 | tee build.log
+          make -j"$(nproc)" world BUILD_LOG=1 2>&1 | tee build.log
 
       - name: Verbose retry on build failure
         if: failure()
