@@ -135,8 +135,8 @@ jobs:
           # dawn 的 100-add-6ghz-band.patch 与 2026.11.11 源码上下文不匹配 → 删掉让 dawn 编过
           # （只影响 dawn 对 6GHz 的漫游感知，不影响 mt7996e 的 6G 驱动/radio 配置）
           # 用 find 覆盖所有可能位置（feeds 源码 + install 后的符号链接目标），并验证真的删掉了
-          find -L . -name '100-add-6ghz-band.patch' -print -delete 2>/dev/null || true
-          if find -L . -name '100-add-6ghz-band.patch' 2>/dev/null | grep -q .; then
+          find -L . -name '*6ghz-band.patch' -print -delete 2>/dev/null || true
+          if find -L . -name '*6ghz-band.patch' 2>/dev/null | grep -q .; then
             echo "FATAL: dawn 6ghz patch still present"; exit 1
           fi
           make -j"$(nproc)" target/linux/prepare BUILD_LOG=1
