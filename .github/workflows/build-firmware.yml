@@ -134,7 +134,11 @@ jobs:
           set -euo pipefail
           # dawn 的 100-add-6ghz-band.patch 与 2026.11.11 源码上下文不匹配 → 删掉让 dawn 编过
           # （只影响 dawn 对 6GHz 的漫游感知，不影响 mt7996e 的 6G 驱动/radio 配置）
-          rm -f feeds/packages/net/dawn/patches/100-add-6ghz-band.patch
+          # 用 find 覆盖所有可能位置（feeds 源码 + install 后的符号链接目标），并验证真的删掉了
+          find -L . -name '100-add-6ghz-band.patch' -print -delete 2>/dev/null || true
+          if find -L . -name '100-add-6ghz-band.patch' 2>/dev/null | grep -q .; then
+            echo "FATAL: dawn 6ghz patch still present"; exit 1
+          fi
           make -j"$(nproc)" target/linux/prepare BUILD_LOG=1
           DBGSRC=$(find build_dir -path '*linux-6.18*/drivers/net/ethernet/airoha/airoha_ppe_debugfs.c' | head -1)
           if [ -z "$DBGSRC" ]; then echo "FATAL: airoha_ppe_debugfs.c not found"; exit 1; fi
