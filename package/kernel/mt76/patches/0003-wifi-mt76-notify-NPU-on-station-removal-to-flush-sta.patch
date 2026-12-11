@@ -53,7 +53,7 @@ Signed-off-by: naoki66 <naoki66@qq.com>
  	struct mt76_dev *dev = mt76_priv(napi->dev);
 --- a/mt76.h
 +++ b/mt76.h
-@@ -1682,6 +1682,7 @@ int mt76_npu_net_setup_tc(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+@@ -1709,6 +1709,7 @@ int mt76_npu_net_setup_tc(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
  int mt76_npu_send_txrx_addr(struct mt76_dev *dev, int ifindex,
  			    u32 direction, u32 i_count_addr,
  			    u32 o_status_addr, u32 o_count_addr);
@@ -61,7 +61,7 @@ Signed-off-by: naoki66 <naoki66@qq.com>
  #else
  static inline void mt76_npu_check_ppe(struct mt76_dev *dev,
  				      struct sk_buff *skb, u32 info)
-@@ -1747,7 +1748,12 @@ static inline int mt76_npu_send_txrx_addr(struct mt76_dev *dev, int ifindex,
+@@ -1774,7 +1775,12 @@ static inline int mt76_npu_send_txrx_addr(struct mt76_dev *dev, int ifindex,
  {
  	return -EOPNOTSUPP;
  }
@@ -76,7 +76,7 @@ Signed-off-by: naoki66 <naoki66@qq.com>
  {
 --- a/mt7996/main.c
 +++ b/mt7996/main.c
-@@ -1313,6 +1313,8 @@ void mt7996_mac_sta_remove_link(struct mt7996_dev *dev,
+@@ -1402,6 +1402,8 @@ void mt7996_mac_sta_remove_link(struct mt7996_dev *dev,
  	if (msta_link->wcid.link_valid) {
  		mt7996_mac_wtbl_update(dev, msta_link->wcid.idx,
  				       MT_WTBL_UPDATE_ADM_COUNT_CLEAR);
