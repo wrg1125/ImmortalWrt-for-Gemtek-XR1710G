@@ -12,7 +12,7 @@ index 00000000000..7bb93dadc48
 +
 +--- a/mt7996/mcu.c
 ++++ b/mt7996/mcu.c
-+@@ -280,10 +280,13 @@
++@@ -282,10 +282,13 @@
 + 	switch (FIELD_GET(__MCU_CMD_FIELD_ID, cmd)) {
 + 	case MCU_UNI_CMD_THERMAL:
 + 	case MCU_UNI_CMD_TWT:
