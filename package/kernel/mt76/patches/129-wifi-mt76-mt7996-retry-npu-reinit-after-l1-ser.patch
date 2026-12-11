@@ -66,7 +66,7 @@ index 00000000000..9831af82a0e
 +index 3a105f8..19b29e7 100644
 +--- a/mt7996/npu.c
 ++++ b/mt7996/npu.c
-+@@ -234,7 +234,8 @@ static int mt7996_npu_offload_init(struct mt7996_dev *dev,
++@@ -206,7 +206,8 @@ static int mt7996_npu_offload_init(struct mt7996_dev *dev,
 + 	err = mt76_npu_get_msg(npu, 0, WLAN_FUNC_GET_WAIT_NPU_VERSION,
 + 			       &val, GFP_KERNEL);
 + 	if (err) {
