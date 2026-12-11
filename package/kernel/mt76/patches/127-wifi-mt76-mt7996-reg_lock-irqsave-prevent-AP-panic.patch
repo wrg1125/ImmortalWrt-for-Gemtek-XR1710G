@@ -6,7 +6,7 @@ window (protected by dev->reg_lock) is accessed from hardirq context:
 spin_lock_bh does not disable hardirqs, so an interrupt can reenter the
 remap window mid-access. Use spin_lock_irqsave/irqrestore instead.
 
-Rebased onto OpenWrt mt76 pin 0936617d (2026-10-28): upstream 69f26dbae7
+Rebased onto OpenWrt mt76 pin be5ce791 (2026-09-01): upstream 69f26dbae7
 changed the addr test to INVALID_REG_ADDR. Original: gerrit 12465539
 (mtk-openwrt-feeds).
 
@@ -14,7 +14,7 @@ Signed-off-by: Shayne Chen <shayne.chen@mediatek.com>
 ---
 --- a/mt7996/mmio.c
 +++ b/mt7996/mmio.c
-@@ -391,29 +391,31 @@
+@@ -365,29 +365,31 @@
  			  size_t len)
  {
  	u32 addr = __mt7996_reg_addr(dev, offset);
@@ -50,7 +50,7 @@ Signed-off-by: Shayne Chen <shayne.chen@mediatek.com>
  
  	return val;
  }
-@@ -422,28 +424,30 @@
+@@ -396,28 +398,30 @@
  {
  	struct mt7996_dev *dev = container_of(mdev, struct mt7996_dev, mt76);
  	u32 addr = __mt7996_reg_addr(dev, offset);
